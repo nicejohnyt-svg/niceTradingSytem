@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nice Johny — Professional Trading System</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --color-text-primary: #1a1a18;
+    --color-text-secondary: #5f5e5a;
+    --color-text-success: #3B6D11;
+    --color-text-danger: #A32D2D;
+    --color-text-warning: #854F0B;
+    --color-text-info: #185FA5;
+    --color-background-primary: #ffffff;
+    --color-background-secondary: #f1efe8;
+    --color-background-success: #eaf3de;
+    --color-background-danger: #fcebeb;
+    --color-background-warning: #faeeda;
+    --color-background-info: #e6f1fb;
+    --color-border-tertiary: rgba(0,0,0,0.12);
+    --color-border-secondary: rgba(0,0,0,0.22);
+    --color-border-success: #3B6D11;
+    --color-border-danger: #A32D2D;
+    --color-border-warning: #854F0B;
+    --color-border-info: #185FA5;
+    --border-radius-md: 8px;
+    --border-radius-lg: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-text-primary: #e8e6dc;
+      --color-text-secondary: #9c9a92;
+      --color-text-success: #97C459;
+      --color-text-danger: #F09595;
+      --color-text-warning: #EF9F27;
+      --color-text-info: #85B7EB;
+      --color-background-primary: #1e1e1c;
+      --color-background-secondary: #2c2c2a;
+      --color-background-success: #173404;
+      --color-background-danger: #501313;
+      --color-background-warning: #412402;
+      --color-background-info: #042C53;
+      --color-border-tertiary: rgba(255,255,255,0.1);
+      --color-border-secondary: rgba(255,255,255,0.2);
+    }
+  }
+  body {
+    font-family: var(--font-sans);
+    color: var(--color-text-primary);
+    background: var(--color-background-secondary);
+    padding: 2rem 1rem;
+    min-height: 100vh;
+  }
+  .system-wrapper { max-width: 720px; margin: 0 auto; }
+
+  .hero { background: var(--color-background-primary); border-radius: var(--border-radius-lg); padding: 1.5rem; margin-bottom: 1.5rem; border: 0.5px solid var(--color-border-tertiary); }
+  .hero h1 { font-size: 20px; font-weight: 500; margin-bottom: 6px; }
+  .hero p { font-size: 14px; color: var(--color-text-secondary); line-height: 1.6; }
+  .capital-badge { display: inline-flex; align-items: center; gap: 6px; background: var(--color-background-info); color: var(--color-text-info); border-radius: 6px; padding: 4px 12px; font-size: 13px; font-weight: 500; margin-top: 10px; }
+
+  .nav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .nav button { font-size: 12px; padding: 7px 16px; border-radius: 20px; border: 0.5px solid var(--color-border-secondary); background: transparent; color: var(--color-text-secondary); cursor: pointer; transition: all .15s; font-family: var(--font-sans); }
+  .nav button.active { background: var(--color-text-primary); color: var(--color-background-primary); border-color: var(--color-text-primary); }
+  .nav button:hover:not(.active) { background: var(--color-background-secondary); color: var(--color-text-primary); }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .section-title { font-size: 11px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 12px; }
+
+  .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 1.5rem; }
+  .metric-card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 14px 16px; }
+  .metric-card .label { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 4px; }
+  .metric-card .value { font-size: 22px; font-weight: 500; }
+  .metric-card .sub { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; }
+  .metric-card.green .value { color: var(--color-text-success); }
+  .metric-card.red .value { color: var(--color-text-danger); }
+  .metric-card.amber .value { color: var(--color-text-warning); }
+  .metric-card.blue .value { color: var(--color-text-info); }
+
+  .card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.1rem 1.25rem; margin-bottom: 1rem; }
+  .card h3 { font-size: 14px; font-weight: 500; margin-bottom: 10px; }
+  .card p, .card li { font-size: 13px; line-height: 1.65; color: var(--color-text-secondary); }
+  .card ul { padding-left: 18px; }
+  .card li { margin-bottom: 5px; }
+  .highlight { color: var(--color-text-primary); font-weight: 500; }
+
+  .risk-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .risk-table th { text-align: left; font-weight: 500; font-size: 11px; color: var(--color-text-secondary); padding: 6px 8px; border-bottom: 0.5px solid var(--color-border-tertiary); text-transform: uppercase; letter-spacing: .04em; }
+  .risk-table td { padding: 9px 8px; border-bottom: 0.5px solid var(--color-border-tertiary); color: var(--color-text-secondary); }
+  .risk-table td:first-child { color: var(--color-text-primary); font-weight: 500; }
+  .risk-table tr:last-child td { border-bottom: none; }
+
+  .badge { display: inline-block; font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 4px; }
+  .badge-green { background: var(--color-background-success); color: var(--color-text-success); }
+  .badge-red { background: var(--color-background-danger); color: var(--color-text-danger); }
+  .badge-amber { background: var(--color-background-warning); color: var(--color-text-warning); }
+  .badge-blue { background: var(--color-background-info); color: var(--color-text-info); }
+
+  .calculator { background: var(--color-background-secondary); border-radius: var(--border-radius-lg); padding: 1.25rem; margin-bottom: 1.25rem; }
+  .calc-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .calc-row label { font-size: 13px; color: var(--color-text-secondary); min-width: 180px; }
+  .calc-row input[type=range] { flex: 1; cursor: pointer; }
+  .calc-row .val { font-size: 13px; font-weight: 500; min-width: 60px; text-align: right; }
+  .calc-result { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 4px; }
+  .calc-result-item { background: var(--color-background-primary); border-radius: var(--border-radius-md); padding: 10px 12px; border: 0.5px solid var(--color-border-tertiary); }
+  .calc-result-item .rl { font-size: 11px; color: var(--color-text-secondary); margin-bottom: 3px; }
+  .calc-result-item .rv { font-size: 15px; font-weight: 500; }
+  .rv.green { color: var(--color-text-success); }
+  .rv.red { color: var(--color-text-danger); }
+  .rv.blue { color: var(--color-text-info); }
+
+  .timeline { position: relative; padding-left: 26px; }
+  .timeline::before { content: ''; position: absolute; left: 7px; top: 10px; bottom: 10px; width: 1px; background: var(--color-border-secondary); }
+  .tl-item { position: relative; margin-bottom: 22px; }
+  .tl-item::before { content: ''; position: absolute; left: -22px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--color-background-secondary); border: 1.5px solid var(--color-border-secondary); }
+  .tl-item h4 { font-size: 13px; font-weight: 500; margin-bottom: 4px; }
+  .tl-item p { font-size: 12px; color: var(--color-text-secondary); line-height: 1.55; }
+
+  .rule-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .rule-card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 12px 14px; border-left: 3px solid var(--color-border-info); }
+  .rule-card h4 { font-size: 13px; font-weight: 500; margin-bottom: 5px; }
+  .rule-card p { font-size: 12px; color: var(--color-text-secondary); line-height: 1.55; }
+  .rule-card.red-left { border-left-color: var(--color-border-danger); }
+  .rule-card.green-left { border-left-color: var(--color-border-success); }
+  .rule-card.amber-left { border-left-color: var(--color-border-warning); }
+
+  .drawdown-bar { background: var(--color-background-secondary); border-radius: 6px; height: 14px; margin: 6px 0 14px; overflow: hidden; }
+  .drawdown-bar-inner { height: 100%; border-radius: 6px; background: linear-gradient(to right, #1D9E75 0%, #1D9E75 33%, #BA7517 33%, #BA7517 50%, #E24B4A 50%, #E24B4A 100%); }
+  .dd-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--color-text-secondary); margin-bottom: 3px; }
+
+  .strategy-box { border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.1rem 1.25rem; margin-bottom: 1rem; background: var(--color-background-primary); }
+  .strategy-box .stag { font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 4px; margin-bottom: 10px; display: inline-block; }
+  .strategy-box h3 { font-size: 15px; font-weight: 500; margin-bottom: 8px; }
+  .strategy-box p { font-size: 13px; color: var(--color-text-secondary); line-height: 1.6; }
+  .checkmarks { margin-top: 12px; display: flex; flex-direction: column; gap: 5px; }
+  .checkmarks span { font-size: 12px; color: var(--color-text-secondary); display: flex; align-items: flex-start; gap: 8px; }
+  .checkmarks span::before { content: '✓'; color: var(--color-text-success); font-weight: 700; flex-shrink: 0; }
+
+  .emotion-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1rem; }
+  .emotion-card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 12px 14px; }
+  .emotion-card .etitle { font-size: 12px; font-weight: 500; margin-bottom: 8px; }
+  .emotion-card .ebad { color: var(--color-text-danger); font-size: 12px; margin-bottom: 3px; }
+  .emotion-card .egood { color: var(--color-text-success); font-size: 12px; margin-top: 6px; }
+
+  .divider { border: none; border-top: 0.5px solid var(--color-border-tertiary); margin: 1.5rem 0; }
+
+  @media (max-width: 480px) {
+    .rule-grid, .emotion-grid { grid-template-columns: 1fr; }
+    .calc-result { grid-template-columns: 1fr 1fr; }
+    .calc-row { flex-wrap: wrap; }
+    .calc-row label { min-width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="system-wrapper">
+  <div class="hero">
+    <h1>Nice Johny — Professional Trading System</h1>
+    <p>A complete, rules-based trading framework built on 12 core principles. Designed for long-term consistency, capital preservation, and emotional discipline in the Indian stock market.</p>
+    <span class="capital-badge">Total Capital: ₹1,00,000</span>
+  </div>
+
+  <div class="nav">
+    <button class="active" onclick="show('risk', this)">Risk Engine</button>
+    <button onclick="show('calculator', this)">Trade Calculator</button>
+    <button onclick="show('style', this)">Trading Style</button>
+    <button onclick="show('strategy', this)">Strategy</button>
+    <button onclick="show('drawdown', this)">Drawdown Protocol</button>
+    <button onclick="show('psychology', this)">Psychology</button>
+  </div>
+
+  <!-- RISK ENGINE -->
+  <div id="risk" class="panel active">
+    <div class="section-title">Risk parameters — ₹1 lakh capital</div>
+    <div class="metrics-grid">
+      <div class="metric-card red"><div class="label">Max risk / trade</div><div class="value">₹1,000</div><div class="sub">1% of capital</div></div>
+      <div class="metric-card amber"><div class="label">Daily loss limit</div><div class="value">₹2,000</div><div class="sub">Stop trading for day</div></div>
+      <div class="metric-card red"><div class="label">Max drawdown</div><div class="value">₹10,000</div><div class="sub">10% — pause &amp; review</div></div>
+      <div class="metric-card green"><div class="label">Min reward ratio</div><div class="value">1 : 2</div><div class="sub">Target ≥ 2× stop-loss</div></div>
+      <div class="metric-card blue"><div class="label">Max open trades</div><div class="value">3</div><div class="sub">Never exceed</div></div>
+      <div class="metric-card green"><div class="label">Ideal R:R target</div><div class="value">1 : 3</div><div class="sub">Aim for 3× risk</div></div>
+    </div>
+    <div class="card">
+      <h3>Stop-loss framework</h3>
+      <table class="risk-table">
+        <tr><th>Trade type</th><th>Stop-loss method</th><th>Typical range</th></tr>
+        <tr><td>Swing trade</td><td>Below swing low / support zone</td><td>3–5% from entry</td></tr>
+        <tr><td>Breakout trade</td><td>Below breakout candle low</td><td>2–4% from entry</td></tr>
+        <tr><td>Trend-following</td><td>Below 20 EMA or prior pivot</td><td>4–6% from entry</td></tr>
+        <tr><td>Index trade</td><td>Below key support on index chart</td><td>1.5–2.5%</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Target price logic</h3>
+      <table class="risk-table">
+        <tr><th>Scenario</th><th>Target method</th><th>Action</th></tr>
+        <tr><td>R:R = 1:2</td><td>Target = Entry + (2 × stop distance)</td><td>Full exit or trail 50%</td></tr>
+        <tr><td>R:R = 1:3</td><td>Target = next resistance / prior high</td><td>Book 50% at R2, trail rest</td></tr>
+        <tr><td>Strong trend</td><td>Trail stop to breakeven at +1R</td><td>Let remainder run free</td></tr>
+        <tr><td>Weak breakout</td><td>Exit fully at 1:2 target</td><td>No trailing, take profit</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Position sizing formula</h3>
+      <p>
+        <span class="highlight">Shares to buy = Risk amount ÷ Stop-loss distance (₹)</span><br><br>
+        <span class="highlight">Example:</span> Stock at ₹500. Stop-loss at ₹480. Distance = ₹20.<br>
+        Risk = ₹1,000 (1% of capital).<br>
+        Shares = ₹1,000 ÷ ₹20 = <span class="highlight">50 shares</span>.<br>
+        Capital deployed = 50 × ₹500 = ₹25,000 (25% of capital — acceptable).<br><br>
+        <span class="highlight">Never exceed 30% of capital in a single trade.</span>
+      </p>
+    </div>
+  </div>
+
+  <!-- CALCULATOR -->
+  <div id="calculator" class="panel">
+    <div class="section-title">Live trade calculator</div>
+    <div class="calculator">
+      <div class="calc-row">
+        <label>Entry price (₹)</label>
+        <input type="range" id="entry" min="100" max="3000" value="500" step="10" oninput="calcTrade()">
+        <span class="val" id="entryVal">₹500</span>
+      </div>
+      <div class="calc-row">
+        <label>Stop-loss distance (%)</label>
+        <input type="range" id="slpct" min="1" max="10" value="4" step="0.5" oninput="calcTrade()">
+        <span class="val" id="slVal">4%</span>
+      </div>
+      <div class="calc-row">
+        <label>Risk per trade (%)</label>
+        <input type="range" id="riskpct" min="0.5" max="2" value="1" step="0.5" oninput="calcTrade()">
+        <span class="val" id="riskVal">1%</span>
+      </div>
+      <div class="calc-row">
+        <label>Reward ratio (R:R)</label>
+        <input type="range" id="rr" min="1.5" max="4" value="2" step="0.5" oninput="calcTrade()">
+        <span class="val" id="rrVal">1:2</span>
+      </div>
+      <div class="calc-result">
+        <div class="calc-result-item"><div class="rl">Stop-loss price</div><div class="rv red" id="slPrice">₹480</div></div>
+        <div class="calc-result-item"><div class="rl">Target price</div><div class="rv green" id="tgtPrice">₹540</div></div>
+        <div class="calc-result-item"><div class="rl">Shares to buy</div><div class="rv blue" id="shares">50</div></div>
+        <div class="calc-result-item"><div class="rl">Capital deployed</div><div class="rv" id="capital">₹25,000</div></div>
+        <div class="calc-result-item"><div class="rl">Max loss</div><div class="rv red" id="maxloss">₹1,000</div></div>
+        <div class="calc-result-item"><div class="rl">Max profit</div><div class="rv green" id="maxprofit">₹2,000</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Pre-trade checklist</h3>
+      <ul>
+        <li>Trend confirmed on daily chart? (Higher highs + higher lows)</li>
+        <li>Entry is at support / breakout level — not in mid-air</li>
+        <li>Stop-loss placed below key level — not random percentage</li>
+        <li>R:R ≥ 1:2 confirmed before entry</li>
+        <li>Capital deployed ≤ 30% of total</li>
+        <li>Total open trades ≤ 3</li>
+        <li>Not trading against broader market trend (Nifty/Sensex direction)</li>
+        <li>No news event (results, RBI policy) due within 3 days</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- TRADING STYLE -->
+  <div id="style" class="panel">
+    <div class="section-title">Recommended trading style</div>
+    <div class="strategy-box" style="border-color: #3B6D11; border-width: 1.5px;">
+      <span class="stag badge-green">Recommended for you</span>
+      <h3>Swing trading — 3 to 15 days</h3>
+      <p>Given your full-time work as a Senior Developer running your own firm, swing trading fits your lifestyle perfectly. You are not tied to a screen all day. You analyze charts in the evening, place orders with alerts, and manage trades with minimal daily attention.</p>
+      <div class="checkmarks">
+        <span>Works perfectly alongside a full-time professional career</span>
+        <span>Less emotional stress than intraday — no second-by-second decisions</span>
+        <span>Larger, cleaner setups with better R:R ratios</span>
+        <span>Daily chart signals are more reliable and less noise-driven</span>
+        <span>More time to apply your analytical, systematic mindset</span>
+        <span>Brokerage and tax costs far lower vs intraday</span>
+      </div>
+    </div>
+    <div class="strategy-box">
+      <span class="stag badge-red">Avoid for now</span>
+      <h3>Intraday trading</h3>
+      <p>Intraday requires 6+ hours of active screen time daily, instant emotional decisions, and tolerates almost no distraction. As a working founder and investor, this is not compatible with your current life. Wait until you have 6+ months of profitable swing trading before exploring intraday — if at all.</p>
+    </div>
+    <div class="card">
+      <h3>Ideal timeframes</h3>
+      <table class="risk-table">
+        <tr><th>Purpose</th><th>Timeframe</th><th>Use for</th></tr>
+        <tr><td>Primary analysis</td><td>Daily chart</td><td>Identify trend, key S/R, setup formation</td></tr>
+        <tr><td>Entry timing</td><td>1H or 4H chart</td><td>Fine-tune entry on pullback or breakout</td></tr>
+        <tr><td>Trend confirmation</td><td>Weekly chart</td><td>Confirm major trend direction</td></tr>
+        <tr><td>Quick filter</td><td>15-min chart</td><td>Only for entry precision, never for analysis</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- STRATEGY -->
+  <div id="strategy" class="panel">
+    <div class="section-title">Core trading strategy</div>
+    <div class="card">
+      <h3>Strategy: EMA trend + breakout swing system</h3>
+      <p style="margin-bottom: 12px;">A clean, rules-based strategy combining exponential moving averages (trend filter), key support/resistance (price action), and volume confirmation (conviction).</p>
+      <table class="risk-table">
+        <tr><th>Component</th><th>Setup</th><th>Signal</th></tr>
+        <tr><td>Trend filter</td><td>20 EMA + 50 EMA on daily</td><td>Only buy when 20 EMA &gt; 50 EMA (uptrend)</td></tr>
+        <tr><td>Entry trigger</td><td>Breakout above resistance OR pullback to 20 EMA</td><td>Candle close above level with volume spike</td></tr>
+        <tr><td>Volume confirm</td><td>Volume ≥ 1.5× 20-day avg on breakout</td><td>No volume = no trade</td></tr>
+        <tr><td>RSI filter</td><td>RSI (14) on daily</td><td>Buy when RSI 45–65 (not overbought)</td></tr>
+        <tr><td>Stop-loss</td><td>Below breakout candle / swing low</td><td>Hard stop, no negotiation</td></tr>
+        <tr><td>Target 1</td><td>Next resistance level</td><td>Book 50% position</td></tr>
+        <tr><td>Target 2</td><td>Prior swing high or 1.5–2× T1 distance</td><td>Trail stop on remainder</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Stock selection criteria (NSE/BSE)</h3>
+      <ul>
+        <li>Market cap ≥ ₹5,000 crore (mid/large cap — better liquidity)</li>
+        <li>Average daily volume ≥ 2 lakh shares</li>
+        <li>Stock in sector with positive momentum (use NSE sector indices)</li>
+        <li>No results / corporate actions within 7 days of trade</li>
+        <li>Price range ₹100–₹2,000 (fits position sizing with ₹1L capital)</li>
+        <li>Listed on NSE F&amp;O segment preferred (institutional interest)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Weekly routine</h3>
+      <div class="timeline">
+        <div class="tl-item">
+          <h4>Sunday evening (45 min)</h4>
+          <p>Scan watchlist. Identify 5–8 setups forming. Mark key levels. Plan entries, stops, targets for the week.</p>
+        </div>
+        <div class="tl-item">
+          <h4>Daily (15 min after market close)</h4>
+          <p>Check open trades. Update trailing stops. Check if any new setups triggered. Log in trade journal.</p>
+        </div>
+        <div class="tl-item">
+          <h4>Pre-market (5 min, 9:00 AM)</h4>
+          <p>Check gap-up/gap-down. Verify Nifty/Sensex bias. Confirm if limit orders are at correct levels.</p>
+        </div>
+        <div class="tl-item">
+          <h4>Monthly review (60 min)</h4>
+          <p>Review all trades. Win rate, average R:R, biggest mistakes, best setups. Adjust nothing based on emotions — only data.</p>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Realistic expectations — ₹1 lakh capital</h3>
+      <table class="risk-table">
+        <tr><th>Metric</th><th>Conservative</th><th>Good month</th><th>Excellent</th></tr>
+        <tr><td>Monthly return</td><td>2–3%</td><td>5–7%</td><td>10–12%</td></tr>
+        <tr><td>Monthly ₹ gain</td><td>₹2,000–3,000</td><td>₹5,000–7,000</td><td>₹10,000–12,000</td></tr>
+        <tr><td>Win rate needed</td><td>45%</td><td>50%</td><td>55%+</td></tr>
+        <tr><td>Trades / month</td><td>4–6</td><td>6–8</td><td>8–10</td></tr>
+        <tr><td>Annual target</td><td>25–35%</td><td>50–70%</td><td>80–100%</td></tr>
+      </table>
+      <p style="margin-top: 10px; font-size: 12px; color: var(--color-text-secondary);">Note: At 1:2 R:R, you need only a 34% win rate to break even. At 1:3, only 25%. The math is in your favour when you respect R:R.</p>
+    </div>
+  </div>
+
+  <!-- DRAWDOWN PROTOCOL -->
+  <div id="drawdown" class="panel">
+    <div class="section-title">Drawdown levels and action protocol</div>
+    <div class="card">
+      <h3>Drawdown zones</h3>
+      <div class="dd-labels"><span>0%</span><span>5% (₹5,000)</span><span>10% (₹10,000)</span><span>20% (₹20,000)</span></div>
+      <div class="drawdown-bar"><div class="drawdown-bar-inner"></div></div>
+      <table class="risk-table">
+        <tr><th>Zone</th><th>Drawdown</th><th>Capital lost</th><th>Action</th></tr>
+        <tr><td><span class="badge badge-green">Green zone</span></td><td>0–5%</td><td>₹0–5,000</td><td>Trade normally. Review setups. Nothing wrong.</td></tr>
+        <tr><td><span class="badge badge-amber">Caution zone</span></td><td>5–10%</td><td>₹5,000–10,000</td><td>Reduce position size to 50%. No new setups — only manage existing trades.</td></tr>
+        <tr><td><span class="badge badge-red">Stop zone</span></td><td>10%+</td><td>₹10,000+</td><td>Stop all trading immediately. Begin recovery protocol.</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Recovery protocol — after 10% drawdown</h3>
+      <div class="timeline">
+        <div class="tl-item"><h4>Week 1–2: Full stop</h4><p>No live trades. Paper trade only. Review every losing trade — was it a system failure or emotional decision?</p></div>
+        <div class="tl-item"><h4>Week 3: Diagnosis</h4><p>Identify the root cause. Wrong setups? Over-trading? Ignoring stop-loss? Revenge trading after a loss? Fix the behaviour, not the outcome.</p></div>
+        <div class="tl-item"><h4>Week 4: Restart at half size</h4><p>Return to live trading with 0.5% risk per trade (₹500). Only A-grade setups. Prove the system works again before scaling back up.</p></div>
+        <div class="tl-item"><h4>Month 2: Scale back</h4><p>After 5 consecutive profitable trades at half size, return to 1% risk per trade. Never rush the recovery.</p></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Daily loss limit rule</h3>
+      <p>If you lose <span class="highlight">₹2,000 in a single day</span>, close all positions and stop trading for the rest of that day. No exceptions. A bad day often becomes a catastrophic day when traders try to "recover" the loss before close. The market will open again tomorrow.</p>
+    </div>
+  </div>
+
+  <!-- PSYCHOLOGY -->
+  <div id="psychology" class="panel">
+    <div class="section-title">Trading psychology — trade without emotion</div>
+    <div class="emotion-grid">
+      <div class="emotion-card"><div class="etitle">Fear signals</div><div class="ebad">— Hesitate to enter valid setup</div><div class="ebad">— Exit early at small profit</div><div class="ebad">— Move stop-loss closer</div><div class="egood">+ Fix: trust the pre-planned system</div></div>
+      <div class="emotion-card"><div class="etitle">Greed signals</div><div class="ebad">— Add to losing position</div><div class="ebad">— Move target further</div><div class="ebad">— Skip stop-loss "just this once"</div><div class="egood">+ Fix: non-negotiable rules only</div></div>
+      <div class="emotion-card"><div class="etitle">Revenge signals</div><div class="ebad">— Trade after a big loss</div><div class="ebad">— Double position size</div><div class="ebad">— Trade unfamiliar stocks</div><div class="egood">+ Fix: daily loss limit = hard stop</div></div>
+      <div class="emotion-card"><div class="etitle">Overconfidence signals</div><div class="ebad">— Increase risk after winning streak</div><div class="ebad">— Skip checklist on "obvious" setup</div><div class="ebad">— Open 4–5 trades at once</div><div class="egood">+ Fix: same rules every time, always</div></div>
+    </div>
+    <div class="rule-grid">
+      <div class="rule-card green-left"><h4>The system is the trader</h4><p>You are not making decisions anymore. The system makes them. You are just an executor. When you follow the system, you are always right — even on a losing trade.</p></div>
+      <div class="rule-card red-left"><h4>A loss is not a mistake</h4><p>If the setup was valid and you followed the rules, a loss is simply the cost of doing business. The mistake is breaking the rules — not losing money.</p></div>
+      <div class="rule-card amber-left"><h4>No outcome dependency</h4><p>Judge each trade by process, not result. A bad trade that made money is still a bad trade. A good trade that lost money is still a good trade.</p></div>
+      <div class="rule-card"><h4>The trade journal is your coach</h4><p>Log every trade: setup, entry, exit, emotions felt, what you did right/wrong. Review weekly. Patterns in mistakes become visible within 3 months.</p></div>
+    </div>
+    <hr class="divider">
+    <div class="card">
+      <h3>Daily affirmations before trading</h3>
+      <ul>
+        <li>I will only enter trades that meet all checklist criteria</li>
+        <li>My stop-loss is non-negotiable — it protects my capital</li>
+        <li>I will not trade to recover losses — I will trade the next valid setup</li>
+        <li>Missing a trade is never a loss — bad trades are losses</li>
+        <li>I am building a business, not playing a game</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+function show(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function calcTrade() {
+  const entry = parseFloat(document.getElementById('entry').value);
+  const slpct = parseFloat(document.getElementById('slpct').value);
+  const riskpct = parseFloat(document.getElementById('riskpct').value);
+  const rr = parseFloat(document.getElementById('rr').value);
+
+  document.getElementById('entryVal').textContent = '₹' + entry;
+  document.getElementById('slVal').textContent = slpct.toFixed(1) + '%';
+  document.getElementById('riskVal').textContent = riskpct.toFixed(1) + '%';
+  document.getElementById('rrVal').textContent = '1:' + rr.toFixed(1);
+
+  const capital = 100000;
+  const riskAmt = capital * riskpct / 100;
+  const slDist = entry * slpct / 100;
+  const slPrice = entry - slDist;
+  const tgtPrice = entry + slDist * rr;
+  const shares = Math.floor(riskAmt / slDist);
+  const deployed = shares * entry;
+  const maxloss = shares * slDist;
+  const maxprofit = shares * (tgtPrice - entry);
+
+  document.getElementById('slPrice').textContent = '₹' + slPrice.toFixed(0);
+  document.getElementById('tgtPrice').textContent = '₹' + tgtPrice.toFixed(0);
+  document.getElementById('shares').textContent = shares;
+  document.getElementById('capital').textContent = '₹' + deployed.toLocaleString('en-IN', {maximumFractionDigits: 0});
+  document.getElementById('maxloss').textContent = '₹' + Math.round(maxloss).toLocaleString('en-IN');
+  document.getElementById('maxprofit').textContent = '₹' + Math.round(maxprofit).toLocaleString('en-IN');
+}
+calcTrade();
+</script>
+</body>
+</html>
